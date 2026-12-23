@@ -1,0 +1,9 @@
+let apex = dynamic(["noacss.pk","f1maimigp.com","register-eventrsvp.com","claudewebinnar.com","ggleventapi.icu","mslogstep.app","frenksv.sbs","debull.app","moible.online","refund.ac","depositsecure.site"]);
+let paths = dynamic(["office_poll.php","esign/secureshare.html","f1maimigp.com","trogir-rental.com/Team_Meets","corychase.org/ssos76r5yt","jivsbsdnoo="]);
+UrlClickEvents
+| where Timestamp > ago(30d)
+| extend Host = tolower(tostring(parse_url(Url).Host))
+| extend Apex = strcat_array(array_slice(split(Host, "."), -2, -1), ".")
+| where Apex in (apex) or Url has_any (paths) or tostring(UrlChain) has_any (paths)
+| project Timestamp, AccountUpn, ActionType, IsClickedThrough, Url, UrlChain, Workload, IPAddress, NetworkMessageId
+| order by Timestamp desc
