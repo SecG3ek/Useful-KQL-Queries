@@ -1,0 +1,11 @@
+let pairs = EmailAttachmentInfo
+| where Timestamp > ago(30d)
+| summarize Pdf = countif(FileName endswith ".pdf"), Ics = countif(FileName endswith ".ics"), Files = make_set(FileName, 10) by NetworkMessageId
+| where Pdf > 0 and Ics > 0;
+EmailEvents
+| where Timestamp > ago(30d)
+| where EmailDirection == "Inbound" and DeliveryAction == "Delivered"
+| join kind=inner pairs on NetworkMessageId
+| extend SigningTheme = Subject has_any ("sign", "e-sign", "esign", "signature", "agreement", "funding", "payment", "adobe", "docusign")
+| project Timestamp, RecipientEmailAddress, SenderFromAddress, SenderFromDomain, Subject, SigningTheme, Files, AuthenticationDetails, NetworkMessageId
+| order by SigningTheme desc, Timestamp desc
