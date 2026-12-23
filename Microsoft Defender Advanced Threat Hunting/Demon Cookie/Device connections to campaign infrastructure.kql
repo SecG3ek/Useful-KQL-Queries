@@ -1,0 +1,11 @@
+let apex = dynamic(["noacss.pk","f1maimigp.com","authuserdjry7832365971j2ycloud365.com","viewmylogs.vip","viewmylogs.top","register-eventrsvp.com","claudewebinnar.com","ggleventapi.icu","mslogstep.app","frenksv.sbs","debull.app","corychase.org","moible.online","refund.ac","depositsecure.site","caseportal.site","securecase.us","insuredgate.xyz","caseportalholdings.us","mobiles.forum","perfectbin.cc","offical.info","offical.one","dispute.loan","sms.yachts","verify-notice.site"]);
+let hosts = dynamic(["idxaccesauthenskjdf23409872314.dpdns.org","dem0npanelauth754u5gt87f8yh4u5.dpdns.org","msdc.workmeta-pages.workers.dev","eventrsvp-217-60-102-48.sslip.io","45-148-244-166.sslip.io","page-8-xls-vft-lvfsa.pefferarley83249.workers.dev"]);
+let ips = dynamic(["94.154.32.198","94.154.32.108","31.57.219.136","217.217.97.251","37.120.247.238","31.57.38.101","104.239.66.6","217.60.102.48","185.7.214.42","43.172.115.68","45.148.244.166","85.120.217.16","65.21.187.155","37.27.87.46","2.29.121.199","2.29.52.143","162.35.167.138","96.126.176.130"]);
+union
+    (DeviceNetworkEvents | where Timestamp > ago(30d)),
+    (DeviceEvents | where Timestamp > ago(30d) and ActionType startswith "ExploitGuardNetworkProtection")
+| extend Host = tolower(tostring(split(split(replace_regex(RemoteUrl, @"^[A-Za-z]+://", ""), "/")[0], ":")[0]))
+| extend Apex = strcat_array(array_slice(split(Host, "."), -2, -1), ".")
+| where Apex in (apex) or Host in (hosts) or RemoteIP in (ips)
+| project Timestamp, DeviceName, ActionType, RemoteUrl, RemoteIP, RemotePort, InitiatingProcessFileName, InitiatingProcessAccountUpn, DeviceId
+| order by Timestamp desc
