@@ -1,0 +1,6 @@
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where FileName =~ "MSBuild.exe" or ProcessVersionInfoOriginalFileName =~ "MSBuild.exe"
+| where ProcessCommandLine matches regex @"(?i)\\DeviceHealth_[0-9a-f]{10}\\"
+| project Timestamp, DeviceId, DeviceName, ReportId, AccountName, ProcessId, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
