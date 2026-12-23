@@ -1,0 +1,10 @@
+﻿let CampaignIPs = dynamic(["193.143.1.163", "192.163.172.224", "45.39.198.18", "132.243.175.158", "45.61.129.114",
+    "45.248.9.172", "129.226.91.205", "38.102.85.181", "149.104.111.71", "160.119.71.127", "179.43.175.22",
+    "38.242.137.130", "103.169.206.73", "177.104.169.18"]);
+let CampaignDomains = dynamic(["jiancai008.com", "zhzy999.net", "trustx.cc", "vietnam852.com",
+    "kaquanhao.oss-cn-hongkong.aliyuncs.com", "45-39-198-18.sslip.io", "179.43.175.22.nip.io", "td-pool-01.f1push-eino.workers.dev"]);
+DeviceNetworkEvents
+| where Timestamp > ago(30d)
+| where RemoteIP in (CampaignIPs) or RemoteUrl has_any (CampaignDomains)
+| project Timestamp, DeviceName, DeviceId, ActionType, RemoteIP, RemotePort, RemoteUrl,
+          InitiatingProcessFileName, InitiatingProcessAccountName, InitiatingProcessCommandLine

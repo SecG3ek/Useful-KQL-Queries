@@ -1,0 +1,14 @@
+﻿let SorryIPs = dynamic(["143.198.171.155", "198.211.104.54", "64.225.113.131", "168.144.137.247", "141.98.11.215", "199.247.21.239"]);
+W3CIISLog
+| where TimeGenerated > ago(30d)
+| extend Uri = strcat(csUriStem, "?", csUriQuery)
+| extend Reason = case(
+    cIP in (SorryIPs), "Known Sorry source IP",
+    Uri contains "aspnet_webadmin" or Uri contains "/WinSxS/", "Path to stock ASP.NET page",
+    Uri contains "HttpContext.Current.Response" or Uri matches regex @"(?i)Shared[+\s]Sub[+\s]New", "Injected Visual Basic",
+    Uri contains "/.../", "Multi-dot path segment",
+    csUserAgent has "nemesiis-go", "Exploit tool user agent",
+    "")
+| where isnotempty(Reason)
+| project TimeGenerated, Computer, Reason, cIP, csMethod, Uri, scStatus, csUserAgent
+| order by TimeGenerated asc
