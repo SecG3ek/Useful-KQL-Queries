@@ -1,0 +1,6 @@
+﻿DeviceNetworkEvents
+| where Timestamp > ago(30d)
+| where RemoteIP in ("143.198.171.155", "198.211.104.54", "64.225.113.131", "168.144.137.247",
+                     "141.98.11.215", "199.247.21.239", "180.71.194.241")
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, RemoteIP, RemotePort, LocalPort, RemoteUrl,
+          InitiatingProcessFileName, InitiatingProcessAccountName, InitiatingProcessCommandLine

@@ -1,0 +1,7 @@
+﻿DeviceNetworkEvents
+| where Timestamp > ago(1d)
+| where InitiatingProcessFileName =~ "MSBuild.exe"
+| where InitiatingProcessAccountSid == "S-1-5-18" or InitiatingProcessAccountName =~ "system"
+| where RemoteIPType == "Public" and RemotePort == 80
+| summarize arg_min(Timestamp, ReportId, RemoteUrl, InitiatingProcessCommandLine), Attempts = count()
+          by DeviceId, DeviceName, RemoteIP

@@ -1,0 +1,8 @@
+﻿DeviceFileEvents
+| where Timestamp > ago(1d)
+| where ActionType in ("FileCreated", "FileRenamed")
+| where FileName endswith ".sorry" or FileName endswith ".tmpab" or FileName endswith ".tmpac"
+| summarize arg_min(Timestamp, ReportId, FolderPath, InitiatingProcessFileName, InitiatingProcessCommandLine),
+            FileCount = count(), Folders = dcount(FolderPath), Examples = make_set(FileName, 10)
+          by DeviceId, DeviceName, Window = bin(Timestamp, 5m)
+| where FileCount >= 5
