@@ -1,0 +1,7 @@
+EntraIdSignInEvents
+| where Timestamp > ago(7d)
+| where ErrorCode == 0 and isnotempty(SessionId) and isnotempty(Country)
+| summarize Countries = make_set(Country, 10), IPs = make_set(IPAddress, 20), Agents = make_set(UserAgent, 10), Apps = make_set(Application, 20), FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by AccountUpn, SessionId
+| where array_length(Countries) > 1
+| extend AgentCount = array_length(Agents)
+| order by AgentCount desc, LastSeen desc
