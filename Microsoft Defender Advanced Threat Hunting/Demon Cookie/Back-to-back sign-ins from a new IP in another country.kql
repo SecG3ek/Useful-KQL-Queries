@@ -1,0 +1,16 @@
+let window = 10m;
+let baseline = EntraIdSignInEvents
+| where Timestamp between (ago(30d) .. ago(1d))
+| where ErrorCode == 0
+| distinct AccountObjectId, IPAddress;
+EntraIdSignInEvents
+| where Timestamp > ago(1d)
+| where ErrorCode == 0 and isnotempty(IPAddress)
+| project Timestamp, AccountObjectId, AccountUpn, IPAddress, Country, Application, UserAgent, IsManaged, SessionId, ReportId
+| sort by AccountObjectId asc, Timestamp asc
+| extend PrevUser = prev(AccountObjectId), PrevTime = prev(Timestamp), PrevIP = prev(IPAddress), PrevCountry = prev(Country), PrevAgent = prev(UserAgent)
+| where AccountObjectId == PrevUser and Timestamp - PrevTime <= window
+| where IPAddress != PrevIP and Country != PrevCountry and IsManaged != 1
+| join kind=leftanti baseline on AccountObjectId, IPAddress
+| project Timestamp, AccountUpn, PrevIP, PrevCountry, IPAddress, Country, SecondsApart = datetime_diff("second", Timestamp, PrevTime), Application, PrevAgent, UserAgent, SessionId
+| order by Timestamp desc
