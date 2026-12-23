@@ -1,0 +1,7 @@
+﻿DeviceEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("ScheduledTaskCreated", "ScheduledTaskUpdated", "ScheduledTaskEnabled", "ScheduledTaskDeleted")
+| extend TaskName = tostring(parse_json(tostring(AdditionalFields)).TaskName)
+| where TaskName matches regex @"(?i)\\Microsoft\\Windows\\DeviceHealth\\D[0-9a-f]{10}"
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, TaskName,
+          InitiatingProcessFileName, InitiatingProcessAccountName, InitiatingProcessCommandLine

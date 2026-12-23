@@ -1,0 +1,8 @@
+﻿DeviceFileEvents
+| where Timestamp > ago(1d)
+| where ActionType == "FileCreated" and FileName =~ "README.md"
+| where InitiatingProcessFileName =~ "MSBuild.exe"
+| summarize arg_min(Timestamp, ReportId, InitiatingProcessCommandLine, InitiatingProcessAccountName),
+            Folders = dcount(FolderPath), Examples = make_set(FolderPath, 10)
+          by DeviceId, DeviceName, Window = bin(Timestamp, 5m)
+| where Folders >= 10

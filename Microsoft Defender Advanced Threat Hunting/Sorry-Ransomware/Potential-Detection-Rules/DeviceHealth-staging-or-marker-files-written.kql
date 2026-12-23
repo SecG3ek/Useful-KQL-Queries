@@ -1,0 +1,6 @@
+﻿DeviceFileEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| where FolderPath matches regex @"(?i)\\ProgramData\\DeviceHealth_([0-9a-f]{10}\\(project\.xml|task\.xml|payload\.dat)|marker_[0-9a-f]{10}\.txt)"
+| project Timestamp, DeviceId, DeviceName, ReportId, ActionType, FolderPath, FileName, SHA256,
+          InitiatingProcessFileName, InitiatingProcessAccountName, InitiatingProcessCommandLine

@@ -1,0 +1,8 @@
+﻿DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where InitiatingProcessFileName =~ "MSBuild.exe"
+| where (FileName in~ ("net.exe", "net1.exe", "sc.exe", "wmic.exe") and ProcessCommandLine has_any ("stop", "stopservice")
+         and ProcessCommandLine contains "sql")
+     or (FileName =~ "schtasks.exe" and ProcessCommandLine has "DeviceHealth")
+| project Timestamp, DeviceId, DeviceName, ReportId, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessCommandLine, InitiatingProcessParentFileName
