@@ -1,0 +1,6 @@
+﻿DeviceRegistryEvents
+| where Timestamp > ago(30d)
+| where RegistryKey contains @"\Schedule\TaskCache\Tree\Microsoft\Windows\DeviceHealth"
+     or PreviousRegistryKey contains @"\Schedule\TaskCache\Tree\Microsoft\Windows\DeviceHealth"
+| project Timestamp, DeviceName, DeviceId, ActionType, RegistryKey, RegistryValueName,
+          InitiatingProcessFileName, InitiatingProcessCommandLine

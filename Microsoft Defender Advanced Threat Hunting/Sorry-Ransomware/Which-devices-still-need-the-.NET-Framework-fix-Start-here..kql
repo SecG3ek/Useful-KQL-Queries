@@ -1,0 +1,11 @@
+﻿DeviceTvmSoftwareVulnerabilities
+| where CveId == "CVE-2026-142748"
+| summarize Software = make_set(strcat(SoftwareName, " ", SoftwareVersion)), Updates = make_set(RecommendedSecurityUpdate)
+          by DeviceId, DeviceName, OSPlatform
+| join kind=leftouter (
+    DeviceProcessEvents
+    | where Timestamp > ago(7d) and InitiatingProcessFileName =~ "w3wp.exe"
+    | summarize IisActivitySeen = max(Timestamp) by DeviceId
+  ) on DeviceId
+| project-away DeviceId1
+| order by IisActivitySeen desc
