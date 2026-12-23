@@ -1,0 +1,9 @@
+let hashes = dynamic(["5d458ce6c1bb54d4fea00641225726a680273d578e561d6cf1f5d14a04bfb0ca","20b0b0c3e13f6807414372286e662b5fc0f72a222d182f0c514f54f30c457f53","4795cd1745272f428b342210562532a9a6e46b61fbeea5cfb4d7731677f43171","bb9f3c846ca0592fb5e5eaf365a57f3777d0207361b2a8e7f8ab9eb1034e9124","3c61e57582a7437aea66e9cf6943a7c3b5660f93c6a8009509acc7889dd216e9","4ad7b66626a1a29cf7d97c37bacb5d75fc1602aee6c70e15f1acabe6e39f1e5d","aa8bdb7864141bc1c7101184c154aec53b614320d8d8220a5583b34bd4018810","3073282e4f0b0b1fe6a9e9ce36059d4bd40d9a2242df781825e7158b54e37e0c","05dfacdb733da0e6a92ec1d2b3e9f9e5454002bf647ce91a86631c5397c64cd2"]);
+union
+    (EmailAttachmentInfo
+     | where Timestamp > ago(30d) and SHA256 in (hashes)
+     | project Timestamp, Source = "Email", Entity = RecipientEmailAddress, FileName, SHA256, Detail = SenderFromAddress),
+    (DeviceFileEvents
+     | where Timestamp > ago(30d) and SHA256 in (hashes)
+     | project Timestamp, Source = "Device", Entity = DeviceName, FileName, SHA256, Detail = FolderPath)
+| order by Timestamp desc
