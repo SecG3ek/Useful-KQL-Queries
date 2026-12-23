@@ -1,0 +1,25 @@
+let Lookback = 1d;
+let Loader = DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName =~ "MSBuild.exe" and (AccountSid == "S-1-5-18" or AccountName =~ "system")
+    | where (ProcessCommandLine contains @"\ProgramData\" or ProcessCommandLine contains @"\Windows\Temp\")
+    | project Timestamp, DeviceId, DeviceName, ReportId, Behaviour = "MSBuild as SYSTEM from staging path", Detail = ProcessCommandLine;
+let DbStop = DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName in~ ("net.exe", "net1.exe", "sc.exe", "wmic.exe")
+    | where ProcessCommandLine has_any ("stop", "stopservice") and ProcessCommandLine has_any ("MSSQLSERVER", "mssql", "mysql")
+    | project Timestamp, DeviceId, DeviceName, ReportId, Behaviour = "Database service stop", Detail = ProcessCommandLine;
+let Extensions = DeviceFileEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName endswith ".sorry" or FileName endswith ".tmpab" or FileName endswith ".tmpac"
+    | project Timestamp, DeviceId, DeviceName, ReportId, Behaviour = "Sorry file extension", Detail = FolderPath;
+let Tasks = DeviceEvents
+    | where Timestamp > ago(Lookback)
+    | where ActionType startswith "ScheduledTask"
+    | extend TaskName = tostring(parse_json(tostring(AdditionalFields)).TaskName)
+    | where TaskName contains @"\Microsoft\Windows\DeviceHealth\"
+    | project Timestamp, DeviceId, DeviceName, ReportId, Behaviour = "DeviceHealth task activity", Detail = TaskName;
+union Loader, DbStop, Extensions, Tasks
+| summarize arg_min(Timestamp, ReportId), Behaviours = make_set(Behaviour), Details = make_set(Detail, 15)
+          by DeviceId, DeviceName, Window = bin(Timestamp, 1h)
+| where array_length(Behaviours) >= 2
