@@ -1,0 +1,9 @@
+DeviceFileEvents
+| where Timestamp > ago(30d)
+| where ActionType in ("FileCreated", "FileModified", "FileRenamed")
+| where (FileName in~ ("advapi32.dll", "advapi32_orig.dll") and FolderPath contains @"\Microsoft\Windows\Caches\")
+     or FileName =~ "advapi32_orig.dll"
+     or FileName =~ "cry_advanced.dll"
+     or (FileName =~ "xd.txt" and FolderPath contains @"\Microsoft\Crypto\Keys\")
+| project Timestamp, DeviceId, ReportId, DeviceName, ActionType, FileName, FolderPath, SHA256, FileSize,
+          InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessCommandLine, InitiatingProcessAccountName
