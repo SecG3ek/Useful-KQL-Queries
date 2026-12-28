@@ -1,0 +1,12 @@
+let C2 = dynamic(["breakingxz.lat", "artxz.lat", "api.crycry.lat", "crybound.pw"]);
+union
+    (DeviceNetworkEvents
+        | where Timestamp > ago(30d)
+        | where RemoteUrl has_any (C2) or tostring(AdditionalFields) has_any (C2)),
+    (DeviceEvents
+        | where Timestamp > ago(30d)
+        | where ActionType in ("DnsQueryResponse", "SmartScreenUrlWarning")
+             or ActionType startswith "ExploitGuardNetworkProtection"
+        | where RemoteUrl has_any (C2) or tostring(AdditionalFields) has_any (C2))
+| project Timestamp, DeviceId, ReportId, DeviceName, ActionType, RemoteUrl, RemoteIP, RemotePort, AdditionalFields,
+          InitiatingProcessFileName, InitiatingProcessFolderPath, InitiatingProcessCommandLine, InitiatingProcessAccountName
