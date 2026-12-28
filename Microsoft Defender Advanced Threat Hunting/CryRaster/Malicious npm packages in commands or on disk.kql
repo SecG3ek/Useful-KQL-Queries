@@ -1,0 +1,12 @@
+let Pkgs = dynamic(["raster-svg", "raster-decode", "raster-run"]);
+union
+    (DeviceProcessEvents
+        | where Timestamp > ago(30d)
+        | where FileName in~ ("node.exe", "node", "npm.cmd", "npm", "npx", "bun.exe", "bun", "pnpm.exe", "pnpm", "yarn", "cmd.exe", "powershell.exe", "pwsh.exe", "pwsh", "bash", "sh", "zsh")
+        | where ProcessCommandLine has_any (Pkgs)),
+    (DeviceFileEvents
+        | where Timestamp > ago(30d)
+        | where FolderPath has_any (Pkgs)
+        | where FolderPath has "node_modules" or FileName endswith ".tgz")
+| project Timestamp, DeviceId, ReportId, DeviceName, ActionType, FileName, FolderPath, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, InitiatingProcessAccountName
